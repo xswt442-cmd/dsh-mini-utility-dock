@@ -3,6 +3,12 @@
 Release notes are generated from the matching version section; newest first.
 For Chinese, see [CHANGELOG.md](CHANGELOG.md).
 
+## 0.8.2 - 2026-12-27
+
+### Changed
+
+- The launcher realigns when a sidebar drawer transition ends or is cancelled.
+
 ## 0.8.1 - 2026-12-27
 
 ### Changed

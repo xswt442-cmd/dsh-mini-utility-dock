@@ -83,12 +83,16 @@ const useUtilityLeft = () => {
     const layout = frame && typeof MutationObserver !== 'undefined' ? new MutationObserver(sync) : null
     layout?.observe(frame, { attributes: true, attributeFilter: ['data-sidebar-collapsed', 'data-sidebar-drawer'] })
     sync()
+    frame?.addEventListener('transitionend', sync)
+    frame?.addEventListener('transitioncancel', sync)
     window.addEventListener('resize', sync)
     return () => {
       stopped = true
       resize?.disconnect()
       layout?.disconnect()
       if (raf !== null && typeof cancelAnimationFrame === 'function') cancelAnimationFrame(frameId)
+      frame?.removeEventListener('transitionend', sync)
+      frame?.removeEventListener('transitioncancel', sync)
       window.removeEventListener('resize', sync)
     }
   }, [])
