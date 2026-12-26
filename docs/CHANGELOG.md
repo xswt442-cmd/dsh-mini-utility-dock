@@ -3,9 +3,13 @@
 Release Notes 由对应版本段生成；最新版本在前。
 英文版见 [CHANGELOG.en.md](CHANGELOG.en.md)。
 
-## Unreleased
+## 0.8.0 - 2026-12-27
 
-### 维护
+### 变更
+
+- 工具入口跟随侧边栏宽度和抽屉状态调整位置。菜单支持方向键、Home、End 与 Esc，关闭时可返回入口。
+
+## 维护
 
 - README 每个事实占一行，机制与成因留在 `dist/` 与 `bin/` 的注释里。文档校验命令带 `--config docs.config.mjs`。
 

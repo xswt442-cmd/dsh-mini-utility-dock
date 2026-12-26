@@ -40,7 +40,7 @@ npm run dock:embed -- check path/to/shared.js   # equivalent entry inside this r
 - `bindGuard` is not exported; a consumer declares its own guard export in the same file.
 - Each plugin passes its own error codes and wording through `policy`; the enforcement is shared and an unknown key throws.
 - `createRequirePost({ respond, policy })` defaults to the code `method`; `policy.method_not_allowed` overrides the code, the wording, and whether the rejected `action` is echoed.
-- `dsh-utility-launcher` lands in the client half, and one page runs one copy of the assembly: the first to load wins the `window` mutex and declares the menu seat.
+- `dsh-utility-launcher` lands in the client half, and one page runs one copy of the assembly: the first to load wins the `window` mutex and declares the menu seat. The launcher tracks sidebar width and drawer state. The menu supports arrow keys, Home, End and Escape.
 - `createBrowserAuthorizer({ getConnection, getConnectionSeen, guard, respond })` takes accessors, and the decision order is fixed:
   - A Connection that throws answers 503 `connection_unavailable`.
   - A Connection that returns a rejection answers 401 as `unauthorized` and any other code as `forbidden`.

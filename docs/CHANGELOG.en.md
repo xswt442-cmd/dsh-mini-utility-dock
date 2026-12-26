@@ -3,9 +3,13 @@
 Release notes are generated from the matching version section; newest first.
 For Chinese, see [CHANGELOG.md](CHANGELOG.md).
 
-## Unreleased
+## 0.8.0 - 2026-12-27
 
-### Maintenance
+### Changed
+
+- The launcher tracks sidebar width and drawer state. Arrow keys, Home and End navigate the menu, and Escape restores focus to the launcher.
+
+## Maintenance
 
 - Each README fact occupies one line, with mechanism and rationale staying in the comments under `dist/` and `bin/`. The documented documentation-check command carries `--config docs.config.mjs`.
 

@@ -50,7 +50,9 @@ const measureUtilityLeft = () => {
   if (typeof document === 'undefined') return UTILITY_FALLBACK_LEFT_PX
   const overlay = document.querySelector('[data-shell-overlay]')
   const frame = overlay && overlay.parentElement
-  const sidebar = frame && frame.firstElementChild
+  const first = frame && frame.firstElementChild
+  const sidebar = first?.hasAttribute?.('data-sidebar-mask') ? first.nextElementSibling : first
+  if (frame?.hasAttribute?.('data-sidebar-drawer') && frame.hasAttribute('data-sidebar-collapsed')) return 16
   const rect = sidebar && typeof sidebar.getBoundingClientRect === 'function'
     ? sidebar.getBoundingClientRect()
     : null
@@ -75,10 +77,17 @@ const useUtilityLeft = () => {
         frameId = raf(sync)
       }
     }
+    const frame = document.querySelector('[data-shell-overlay]')?.parentElement
+    const resize = frame && typeof ResizeObserver !== 'undefined' ? new ResizeObserver(sync) : null
+    if (resize) for (const child of frame.children) resize.observe(child)
+    const layout = frame && typeof MutationObserver !== 'undefined' ? new MutationObserver(sync) : null
+    layout?.observe(frame, { attributes: true, attributeFilter: ['data-sidebar-collapsed', 'data-sidebar-drawer'] })
     sync()
     window.addEventListener('resize', sync)
     return () => {
       stopped = true
+      resize?.disconnect()
+      layout?.disconnect()
       if (raf !== null && typeof cancelAnimationFrame === 'function') cancelAnimationFrame(frameId)
       window.removeEventListener('resize', sync)
     }
@@ -120,7 +129,24 @@ function UtilityLauncher (props) {
       if (target && typeof target.closest === 'function' && target.closest('[data-utility-anchor]') !== null) return
       setUtilityMenu(false)
     }
-    const onKey = (event) => { if (event && event.key === 'Escape') setUtilityMenu(false) }
+    const icon = document.querySelector('.createhelper-utility-launcher')
+    const buttons = () => Array.from(document.querySelectorAll('.createhelper-utility-menu button:not(:disabled)'))
+    if (document.activeElement === icon) buttons()[0]?.focus()
+    const onKey = (event) => {
+      if (event.key === 'Escape') {
+        setUtilityMenu(false)
+        icon?.focus()
+        return
+      }
+      if (!['ArrowDown', 'ArrowUp', 'Home', 'End'].includes(event.key)) return
+      const rows = buttons()
+      const index = rows.indexOf(event.target)
+      if (index < 0) return
+      event.preventDefault()
+      const next = event.key === 'Home' ? 0 : event.key === 'End' ? rows.length - 1
+        : (index + (event.key === 'ArrowDown' ? 1 : -1) + rows.length) % rows.length
+      rows[next].focus()
+    }
     document.addEventListener('mousedown', onDown)
     document.addEventListener('keydown', onKey)
     return () => {
