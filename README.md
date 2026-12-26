@@ -43,7 +43,7 @@ npm run dock:embed -- check path/to/shared.js   # 本仓内的等价入口，目
 - `dsh-utility-launcher` 位于 client 半，每页只运行一份该装配，先加载的一方赢得 `window` 互斥并声明菜单座位。 入口跟随侧边栏宽度与抽屉状态。菜单支持方向键、Home、End 和 Esc。
 - `createBrowserAuthorizer({ getConnection, getConnectionSeen, guard, respond })` 的入参是访问器，判定顺序固定：
   - Connection 抛异常 → 503 `connection_unavailable`。
-  - Connection 给出 rejection → 401 回 `unauthorized`，其余码回 `forbidden`。
+  - Connection.admit 给出 rejection → 401 回 `unauthorized`，503 回 connection_unavailable，其他码回 `forbidden`。
   - 见过 Connection 而当下没有 → 503，不退回 `guard`。
   - 从未有过 Connection → 由 `guard` 判定。
 

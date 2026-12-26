@@ -148,7 +148,7 @@ test('the authorizer lets a Connection decide, and a throwing Connection denies'
   const { calls, guard } = guardStub()
   const res = fakeRes()
   const authorize = createBrowserAuthorizer({
-    getConnection: () => ({ requestRejection: () => { throw new Error('the launch token is gone') } }),
+    getConnection: () => ({ admit: () => { throw new Error('the launch token is gone') } }),
     getConnectionSeen: () => true,
     guard
   })
@@ -166,7 +166,7 @@ test('the authorizer maps a Connection rejection onto its status code', () => {
   ]) {
     const res = fakeRes()
     const authorize = createBrowserAuthorizer({
-      getConnection: () => ({ requestRejection: () => rejection }),
+      getConnection: () => ({ admit: () => ({ rejection }) }),
       getConnectionSeen: () => false,
       guard: () => { throw new Error('the guard is not consulted while a Connection answers') }
     })
@@ -180,13 +180,16 @@ test('the authorizer passes a request the Connection permits', () => {
   const res = fakeRes()
   let asked = null
   const authorize = createBrowserAuthorizer({
-    getConnection: () => ({ requestRejection: (req) => { asked = req; return undefined } }),
+    getConnection: () => ({ admit: (req) => { asked = req; return { peer: { signal: new AbortController().signal } } } }),
     getConnectionSeen: () => false,
     guard: () => false
   })
   const req = { method: 'GET', url: '/x' }
   assert.equal(authorize(req, res), true)
-  assert.equal(asked, req)
+  assert.equal(asked.url, req.url)
+  assert.equal(asked.method, req.method)
+  assert.equal(asked.transport, 'http')
+  assert.equal(asked.signal.aborted, false)
   assert.equal(res.status, null, 'a permitted request gets no reply from the authorizer')
 })
 
@@ -236,7 +239,7 @@ test('the authorizer reads its Connection state per request', () => {
   assert.equal(authorize({}, fakeRes()), true, 'pre-RC1 host: the guard decides')
   seen = true
   assert.equal(authorize({}, fakeRes()), false, 'the latch alone is enough to stop serving')
-  connection = { requestRejection: () => undefined }
+  connection = { admit: () => ({ peer: { signal: new AbortController().signal } }) }
   assert.equal(authorize({}, fakeRes()), true, 'a reloaded Connection is picked up without rebuilding')
 })
 
@@ -264,4 +267,17 @@ test('optionalSessionId bounds what a lookup is asked for', () => {
   assert.equal(optionalSessionId(null), null)
   assert.equal(optionalSessionId(42), null)
   assert.equal(optionalSessionId(undefined), null)
+})
+
+test('an incomplete or unavailable admission never permits the route', () => {
+  for (const admission of [{}, { rejection: 503 }, { peer: { signal: AbortSignal.abort() } }]) {
+    const res = fakeRes()
+    const authorize = createBrowserAuthorizer({
+      getConnection: () => ({ admit: () => admission }),
+      getConnectionSeen: () => true,
+      guard: () => true
+    })
+    assert.equal(authorize({}, res), false)
+    assert.equal(res.sent.status, 503)
+  }
 })

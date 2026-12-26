@@ -173,19 +173,26 @@ export const createBrowserAuthorizer = ({ getConnection, getConnectionSeen, guar
     if (connection) {
       let rejection
       try {
-        rejection = connection.requestRejection(req)
+        const admission = connection.admit({
+          headers: req.headers,
+          method: req.method,
+          url: req.url,
+          transport: 'http',
+          signal: new AbortController().signal,
+          socket: req.socket
+        })
+        if (admission.peer?.signal?.aborted === false) return true
+        rejection = admission.rejection
+        if (!Number.isInteger(rejection) || rejection === 503) return connectionUnavailable(res, respond)
       } catch {
         return connectionUnavailable(res, respond)
       }
-      if (rejection !== undefined) {
-        respond(res, rejection, {
-          ok: false,
-          code: rejection === 401 ? 'unauthorized' : 'forbidden',
-          error: rejection === 401 ? 'browser authentication required' : 'request rejected'
-        })
-        return false
-      }
-      return true
+      respond(res, rejection, {
+        ok: false,
+        code: rejection === 401 ? 'unauthorized' : 'forbidden',
+        error: rejection === 401 ? 'browser authentication required' : 'request rejected'
+      })
+      return false
     }
     // Once an RC1 Connection has existed, a reload gap answers 503 — it does not
     // downgrade to the guard fence.

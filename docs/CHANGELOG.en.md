@@ -3,6 +3,12 @@
 Release notes are generated from the matching version section; newest first.
 For Chinese, see [CHANGELOG.md](CHANGELOG.md).
 
+## 0.8.1 - 2026-12-27
+
+### Changed
+
+- Browser requests use Connection.admit on DSH 0.3, restoring panel access for authenticated users.
+
 ## 0.8.0 - 2026-12-27
 
 ### Changed

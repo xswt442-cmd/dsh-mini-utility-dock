@@ -3,6 +3,12 @@
 Release Notes 由对应版本段生成；最新版本在前。
 英文版见 [CHANGELOG.en.md](CHANGELOG.en.md)。
 
+## 0.8.1 - 2026-12-27
+
+### 变更
+
+- 浏览器请求使用 DSH 0.3 的 Connection.admit 校验，恢复已登录用户访问面板的能力。
+
 ## 0.8.0 - 2026-12-27
 
 ### 变更

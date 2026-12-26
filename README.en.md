@@ -43,7 +43,7 @@ npm run dock:embed -- check path/to/shared.js   # equivalent entry inside this r
 - `dsh-utility-launcher` lands in the client half, and one page runs one copy of the assembly: the first to load wins the `window` mutex and declares the menu seat. The launcher tracks sidebar width and drawer state. The menu supports arrow keys, Home, End and Escape.
 - `createBrowserAuthorizer({ getConnection, getConnectionSeen, guard, respond })` takes accessors, and the decision order is fixed:
   - A Connection that throws answers 503 `connection_unavailable`.
-  - A Connection that returns a rejection answers 401 as `unauthorized` and any other code as `forbidden`.
+  - A rejection from Connection.admit answers 401 as `unauthorized` and 503 as connection_unavailable. Other codes read as `forbidden`.
   - A Connection seen earlier but absent now answers 503 and does not fall back to `guard`.
   - A host that never had one is decided by `guard`.
 
