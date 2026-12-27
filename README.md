@@ -10,6 +10,8 @@
 [![license](https://img.shields.io/badge/license-MIT-22c55e.svg)](./LICENSE)
 
 DSH 插件族的共享资产：源码片段、嵌入 CLI，以及围绕它们的跨仓诊断与双语文档校验工具。
+共享片段面向 DSH 0.4.0-rc.1 及以上版本。宿主注入键为 `connection:authentication`，属性访问使用 `ctx.connection.authentication`。
+
 
 ## 片段
 

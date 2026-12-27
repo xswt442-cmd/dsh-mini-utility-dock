@@ -66,15 +66,18 @@ const useUtilityLeft = () => {
   React.useEffect(() => {
     let stopped = false
     let tries = 0
-    let frameId = 0
+    let frameId = null
     const raf = typeof requestAnimationFrame === 'function' ? requestAnimationFrame : null
     const sync = () => {
       if (stopped) return
       const next = measureUtilityLeft()
       setLeft(next)
-      if (next === UTILITY_FALLBACK_LEFT_PX && raf !== null && tries < UTILITY_MEASURE_TRIES) {
+      if (next === UTILITY_FALLBACK_LEFT_PX && raf !== null && frameId === null && tries < UTILITY_MEASURE_TRIES) {
         tries += 1
-        frameId = raf(sync)
+        frameId = raf(() => {
+          frameId = null
+          sync()
+        })
       }
     }
     const frame = document.querySelector('[data-shell-overlay]')?.parentElement
@@ -90,7 +93,7 @@ const useUtilityLeft = () => {
       stopped = true
       resize?.disconnect()
       layout?.disconnect()
-      if (raf !== null && typeof cancelAnimationFrame === 'function') cancelAnimationFrame(frameId)
+      if (frameId !== null && typeof cancelAnimationFrame === 'function') cancelAnimationFrame(frameId)
       frame?.removeEventListener('transitionend', sync)
       frame?.removeEventListener('transitioncancel', sync)
       window.removeEventListener('resize', sync)
@@ -206,7 +209,12 @@ const registerUtilityLauncher = (scope) => {
   const claim = utilityClaim()
   if (claim === null) return
   if (claim.owner !== null) {
-    claim.waiters.add(() => registerUtilityLauncher(scope))
+    const wake = () => {
+      off()
+      registerUtilityLauncher(scope)
+    }
+    const off = scope.on('dispose', () => claim.waiters.delete(wake))
+    claim.waiters.add(wake)
     return
   }
   claim.owner = scope

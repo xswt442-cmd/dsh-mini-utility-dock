@@ -42,7 +42,7 @@ function scopeStub() {
       inject(name, mount) { mount() },
       register(options) { registrations.push(options) },
     },
-    on(event, handler) { if (event === 'dispose') dispose = handler },
+    on(event, handler) { if (event === 'dispose') dispose = handler; return () => { dispose = null } },
     dispose() { if (dispose) dispose() },
   }
 }
@@ -74,6 +74,17 @@ test('a disposed owner releases the claim and the waiting copy takes over', () =
   assert.deepEqual(second.registrations.map((r) => r.id), ['utility-launcher'],
     'the launcher must come back without a page reload')
   assert.equal(window.__CREATEHELPER_DSH_UTILITY_LAUNCHER_V1__.owner, second)
+})
+
+test('a disposed waiter cannot take over the launcher', () => {
+  const { registerUtilityLauncher } = loadFragment()
+  const owner = scopeStub()
+  const waiter = scopeStub()
+  registerUtilityLauncher(owner)
+  registerUtilityLauncher(waiter)
+  waiter.dispose()
+  owner.dispose()
+  assert.deepEqual(waiter.registrations, [])
 })
 
 test('a rejected registration releases the claim instead of stranding it', () => {

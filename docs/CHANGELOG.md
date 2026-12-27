@@ -3,6 +3,13 @@
 Release Notes 由对应版本段生成；最新版本在前。
 英文版见 [CHANGELOG.en.md](CHANGELOG.en.md)。
 
+## 0.9.0 - 2026-12-27
+
+### 变更
+
+- 工具入口在侧栏过渡期间合并定位重试，卸载时移除等待接管入口的回调。
+- 共享片段面向 DSH 0.4.0-rc.1 及以上版本。宿主注入键为 `connection:authentication`，属性访问使用 `ctx.connection.authentication`。
+
 ## 0.8.2 - 2026-12-27
 
 ### 变更

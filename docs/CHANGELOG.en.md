@@ -3,6 +3,13 @@
 Release notes are generated from the matching version section; newest first.
 For Chinese, see [CHANGELOG.md](CHANGELOG.md).
 
+## 0.9.0 - 2026-12-27
+
+### Changed
+
+- The launcher coalesces position retries during sidebar transitions and removes pending takeover callbacks on disposal.
+- The fragments target DSH 0.4.0-rc.1 and later. Inject `connection:authentication` and access `ctx.connection.authentication`.
+
 ## 0.8.2 - 2026-12-27
 
 ### Changed

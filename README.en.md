@@ -10,6 +10,8 @@
 [![license](https://img.shields.io/badge/license-MIT-22c55e.svg)](./LICENSE)
 
 The DSH plugin family's shared assets: source fragments, an embedding CLI, and the cross-repo diagnostics and bilingual docs checks built around them.
+The fragments target DSH 0.4.0-rc.1 and later. Inject `connection:authentication` and access `ctx.connection.authentication`.
+
 
 ## Fragments
 
